@@ -1,8 +1,12 @@
 'use strict';
 
-// The lead endpoint is gone. Do not POST this form, and do not tell the
-// visitor we received it. A mailto link only opens a draft on their device.
+// General contact (home and /carriers/) posts to the Philo intake form of
+// funnel "Website Inquiry" (#43), which notifies info@. Only a 2xx answer
+// shows a thank-you. Any other answer, an error or a timeout falls back to a
+// mailto draft and a tel: link, and says nothing was received.
 (function () {
+  var INTAKE_URL = 'https://philo.oberonlogistics.com/api/intake/e687e2bead19a7a9f6139aa504edd7d17a1170a1681ed43c';
+  var TIMEOUT_MS = 20000;
   var PHONE_HREF = 'tel:+13072228150';
   var PHONE_TEXT = '+1 (307) 222-8150';
   var INBOX = {
@@ -26,15 +30,65 @@
     });
   });
 
+  var button = form.querySelector('button[type="submit"]');
+  var sending = false;
+
   form.addEventListener('submit', function (event) {
     event.preventDefault();
+    if (sending) return;
     if (!fieldsAreValid(form)) {
       showProblem(form, validationMessage(form));
       return;
     }
-    var email = inboxEmail(form);
-    showHandoff(form, email, buildMailto(email, readFields(form)));
+    var fields = readFields(form);
+    sending = true;
+    if (button) button.disabled = true;
+    showSending(form);
+    send(payloadFor(form, fields)).then(function (outcome) {
+      if (outcome === 'ok') {
+        form.reset();
+        showThanks(form);
+        return;
+      }
+      var email = inboxEmail(form);
+      showHandoff(form, email, buildMailto(email, fields), outcome);
+    }).finally(function () {
+      sending = false;
+      if (button) button.disabled = false;
+    });
   });
+
+  // Flat on purpose: Philo maps name/email/phone to columns and keeps every
+  // other top-level key in the lead's `fields`.
+  function payloadFor(formEl, fields) {
+    return {
+      name: fields.name.trim(),
+      email: fields.email.trim(),
+      phone: fields.phone.trim(),
+      message: fields.message.trim(),
+      source_form: String(formEl.getAttribute('data-source-form') || ''),
+      _hp: valueOf(formEl, '_hp')
+    };
+  }
+
+  // Resolves to 'ok' (2xx), 'busy' (429) or 'failed' (anything else).
+  function send(payload) {
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = controller && setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+    return fetch(INTAKE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller ? controller.signal : undefined
+    }).then(function (response) {
+      if (response.ok) return 'ok';
+      return response.status === 429 ? 'busy' : 'failed';
+    }, function () {
+      return 'failed';
+    }).finally(function () {
+      clearTimeout(timer);
+    });
+  }
 
   function inboxEmail(formEl) {
     var key = String(formEl.getAttribute('data-lead-inbox') || 'info').trim().toLowerCase();
@@ -77,7 +131,7 @@
       name: valueOf(formEl, 'name'),
       email: valueOf(formEl, 'email'),
       phone: valueOf(formEl, 'phone'),
-      memo: valueOf(formEl, 'memo')
+      message: valueOf(formEl, 'message')
     };
   }
 
@@ -91,7 +145,7 @@
       'Email: ' + (oneLine(fields.email) || '(not provided)'),
       'Phone: ' + oneLine(fields.phone)
     ];
-    var memo = String(fields.memo || '').replace(/\r\n/g, '\n').trim();
+    var memo = String(fields.message || '').replace(/\r\n/g, '\n').trim();
     if (memo) lines.push('', 'Message:', memo);
     return lines.join('\n');
   }
@@ -114,7 +168,7 @@
       email: oneLine(fields.email).slice(0, 200),
       phone: oneLine(fields.phone).slice(0, 80)
     };
-    var memo = String(fields.memo || '').replace(/\r\n/g, '\n').trim();
+    var memo = String(fields.message || '').replace(/\r\n/g, '\n').trim();
     // Always try the shortened name/email/phone at least once, even with an
     // empty memo, before falling back to the generic draft.
     var keep = memo.length;
@@ -125,7 +179,7 @@
         name: base.name,
         email: base.email,
         phone: base.phone,
-        memo: shortened
+        message: shortened
       }));
       if (url.length <= MAX_MAILTO_LENGTH) return url;
       if (keep === 0) break;
@@ -188,11 +242,23 @@
     status.append(lead, contactParagraph(inboxEmail(formEl), 'mailto:' + inboxEmail(formEl)));
   }
 
-  function showHandoff(formEl, email, mailto) {
+  function showSending(formEl) {
+    openStatus(formEl).textContent = 'Sending…';
+  }
+
+  function showThanks(formEl) {
+    var status = openStatus(formEl);
+    status.textContent = 'Thank you. We received your message and will be in touch.';
+    status.focus();
+  }
+
+  function showHandoff(formEl, email, mailto, outcome) {
     var status = openStatus(formEl);
     var lead = document.createElement('p');
     lead.className = 'mb-2';
-    lead.textContent = 'Nothing was sent. This page cannot deliver the form.';
+    lead.textContent = outcome === 'busy'
+      ? 'Too many messages from your connection, so we did not receive this one. Wait a minute and try again, or reach us directly.'
+      : 'We could not confirm your message went through, so we may not have received it. Try again, or reach us directly.';
 
     var contact = contactParagraph(email, mailto);
     contact.className = 'mb-2';

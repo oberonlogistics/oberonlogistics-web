@@ -7,7 +7,7 @@ This file provides guidance to Claude Code when working with code in this reposi
 This is a static website for Oberon Logistics, a Landstar BCO specializing in Capacity Operations, served by Firebase Hosting in project `oberonlogistics-web`. Production, deploys and rollback are in [RUNBOOK.md](RUNBOOK.md).
 
 - **Site**: Static HTML/CSS/JS in `public/` (Bootstrap 5 from a CDN). No build step.
-- **Backend**: None live. `functions/` is legacy (see below). Recruiting forms post to Philo intake, an outside service; general contact forms post nothing.
+- **Backend**: None live. `functions/` is legacy (see below). Recruiting and general contact forms post to Philo intake, an outside service, each to its own funnel.
 - **Hosting**: Deployed only by GitHub Actions. A PR gets a preview channel; a merge to `main` deploys the live channel.
 
 ## Architecture
@@ -20,7 +20,7 @@ This is a static website for Oberon Logistics, a Landstar BCO specializing in Ca
 - `404.html` - Not-found page
 - `robots.txt`, `sitemap.xml`, `llms.txt`, `.well-known/indexnow.txt` - Crawler and AI-search files
 - `css/style.css` - Custom styles
-- `js/contactform.js` - General contact handler: opens a `mailto:` draft to info@ and offers a `tel:` link
+- `js/contactform.js` - General contact handler: posts JSON to Philo intake (`INTAKE_URL`, funnel "Website Inquiry", notifies info@); on failure opens a `mailto:` draft to info@ and offers a `tel:` link
 - `js/driverleadform.js` - Recruiting handler: posts JSON to Philo intake (`INTAKE_URL`); `LEADS_ENABLED = false` turns sending off
 - `js/theme.js` - Light/dark/system theme. Loaded synchronously in `<head>` of every page with the navbar so it sets `<html data-theme>` (resolved) before first paint: no flash, no layout shift. The choice (`light`/`dark`/`system`) is saved in `localStorage` key `theme`; `system` follows `prefers-color-scheme` live. Dark colors come from the brand tokens (`brand/tokens.css`); `css/style.css` keeps only Bootstrap overrides for dark mode
 - `brand/` - Vendored `@oberonlogistics/brand` foundations (`tokens.css`, self-hosted `fonts.css` and `fonts/`, `icons.svg`); `css/style.css` maps its `--color-*` names onto the `--ol-*` tokens. See [DESIGN.md](DESIGN.md)
@@ -47,8 +47,8 @@ This is a static website for Oberon Logistics, a Landstar BCO specializing in Ca
 
 ## Key Implementation Details
 
-- Lead destinations: general contact goes to `info@oberonlogistics.com` and the `tel:` number in `public/js/contactform.js`; recruiting goes to the Philo intake URL in `public/js/driverleadform.js` (funnel "CDL-A Company Driver"). The Philo form key is a public routing ID, not a credential.
-- Recruiting shows a thank-you only on a 2xx answer from Philo. The health check also confirms Philo answers a CORS preflight from the site's origin.
+- Lead destinations: general contact goes to the Philo intake URL in `public/js/contactform.js` (funnel "Website Inquiry", notifies `info@oberonlogistics.com`), with a mailto to info@ and the `tel:` number as the fallback; recruiting goes to the Philo intake URL in `public/js/driverleadform.js` (funnel "CDL-A Company Driver"). The Philo form key is a public routing ID, not a credential.
+- Both Philo forms show a thank-you only on a 2xx answer from Philo. The health check also confirms Philo answers a CORS preflight from the site's origin.
 - The form scripts are loaded with a `?v=N` query string; bump it on every page that loads the script when you change its behavior.
 - The merge and PR workflows deploy Hosting only. The `database` block in `firebase.json` and `database.rules.json` are not deployed by them.
 
@@ -58,7 +58,7 @@ This is a static website for Oberon Logistics, a Landstar BCO specializing in Ca
 - Push branches to `oberonlogistics/oberonlogistics-web`, never a fork: fork PRs get no preview and no Bugbot review.
 - No manual `firebase deploy`. The merge workflow is the only path to production.
 - Nothing under `public/` may hold a secret, service-account key or token.
-- General contact forms open `mailto:`/`tel:` links and post nothing; recruiting forms post only to Philo intake (#18). See RUNBOOK.md. Do not add any other backend call without an issue that asks for it.
+- General contact forms post only to the Website Inquiry Philo intake (#43), falling back to `mailto:`/`tel:` links; recruiting forms post only to the CDL-A Philo intake (#18). Never send one kind of lead to the other's intake. See RUNBOOK.md. Do not add any other backend call without an issue that asks for it.
 
 ## Running Tests
 

@@ -33,18 +33,18 @@ asset() {
   echo "OK   $url"
 }
 
-# Philo answers a CORS preflight from this origin for the intake URL the deployed JS posts to.
+# Philo answers a CORS preflight from this origin for the intake URL the deployed JS ($1) posts to.
 intake_preflight() {
-  local js url headers
-  js=$(curl -sS --max-time 20 "$base/js/driverleadform.js") || { fail "intake JS curl error"; return; }
+  local file="$1" js url headers
+  js=$(curl -sS --max-time 20 "$base/js/$file") || { fail "$file curl error"; return; }
   url=$(grep -o 'https://philo.oberonlogistics.com/api/intake/[0-9a-f]*' <<<"$js" | head -n 1)
-  [[ -n "$url" ]] || { fail "driverleadform.js has no Philo intake URL"; return; }
+  [[ -n "$url" ]] || { fail "$file has no Philo intake URL"; return; }
   headers=$(curl -sS --max-time 20 -o /dev/null -D - -X OPTIONS \
     -H "Origin: $base" -H "Access-Control-Request-Method: POST" \
     -H "Access-Control-Request-Headers: content-type" "$url" | tr -d '\r') || { fail "intake preflight curl error"; return; }
-  grep -q '^HTTP/[0-9.]* 204' <<<"$headers" || { fail "intake preflight not 204"; return; }
-  grep -qix "access-control-allow-origin: $base" <<<"$headers" || { fail "intake preflight does not allow $base"; return; }
-  echo "OK   Philo intake preflight from $base"
+  grep -q '^HTTP/[0-9.]* 204' <<<"$headers" || { fail "$file intake preflight not 204"; return; }
+  grep -qix "access-control-allow-origin: $base" <<<"$headers" || { fail "$file intake preflight does not allow $base"; return; }
+  echo "OK   Philo intake preflight for $file from $base"
 }
 
 check "$base/" "Landstar BCO - Oberon Logistics"
@@ -52,8 +52,12 @@ check "$base/jobs.html" "Careers | Oberon Logistics"
 check "$base/carriers/" "Oberon Logistics - Carriers"
 check "$base/" 'href="/favicon.ico"'
 redirect "$base/carriers" "$base/carriers/"
-# Lead form handler: mailto hand-off, no call to the dead Cloud Function.
+# General contact handler: posts to its own Philo intake (#43), keeps the info@
+# mailto fallback, and never calls the dead Cloud Function.
+check "$base/js/contactform.js" "philo.oberonlogistics.com/api/intake/" "cloudfunctions.net"
 check "$base/js/contactform.js" "info@oberonlogistics.com" "cloudfunctions.net"
+check "$base/" "contactform.js?v=3"
+check "$base/carriers/" "contactform.js?v=3"
 # Recruiting forms: Philo intake handler, loaded by the Careers page.
 check "$base/js/driverleadform.js" "philo.oberonlogistics.com/api/intake/"
 check "$base/js/theme.js" "data-theme-choice"
@@ -76,7 +80,8 @@ for page in / /jobs.html /carriers/ /jobs/cdl-a-dedicated-regional-atlanta/ /404
   check "$base$page" "fbq('init', '2060442401281911')" "1186325310594116"
 done
 check "$base/js/driverleadform.js" "fbq('track', 'Lead')"
-intake_preflight
+intake_preflight driverleadform.js
+intake_preflight contactform.js
 
 if [[ "$base" == "https://oberonlogistics.com" ]]; then
   redirect "https://www.oberonlogistics.com/" "https://oberonlogistics.com/"
