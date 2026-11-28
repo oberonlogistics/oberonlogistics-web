@@ -65,6 +65,7 @@ check "$base/" "js/theme.js"
 check "$base/jobs.html" "js/theme.js"
 check "$base/carriers/" "js/theme.js"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "js/theme.js"
+check "$base/privacy/" "js/theme.js"
 check "$base/jobs.html" "driverleadform.js"
 # Brand foundations (DESIGN.md): vendored tokens and self-hosted font, no Google Fonts.
 check "$base/brand/tokens.css" "--ol-color-bg"
@@ -73,10 +74,10 @@ for w in 400 500 600 700; do
   asset "$base/brand/fonts/plus-jakarta-sans-latin-$w-normal.woff2" "font/woff2"
 done
 check "$base/css/style.css" "var(--ol-font-sans)" "fonts.googleapis.com"
-for page in / /jobs.html /carriers/ /jobs/cdl-a-dedicated-regional-atlanta/; do
+for page in / /jobs.html /carriers/ /jobs/cdl-a-dedicated-regional-atlanta/ /privacy/; do
   check "$base$page" "brand/tokens.css"
 done
-for page in / /jobs.html /carriers/ /jobs/cdl-a-dedicated-regional-atlanta/ /404.html; do
+for page in / /jobs.html /carriers/ /jobs/cdl-a-dedicated-regional-atlanta/ /404.html /privacy/; do
   check "$base$page" "fbq('init', '2060442401281911')" "1186325310594116"
 done
 check "$base/js/driverleadform.js" "fbq('track', 'Lead')"
@@ -95,6 +96,14 @@ check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "CDL-A Company Driver: Dedi
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'id="apply"' "Apply on this page"
 redirect "$base/jobs/cdl-a-dedicated-regional-atlanta" "$base/jobs/cdl-a-dedicated-regional-atlanta/"
+# Privacy Policy (#51): page, trailing-slash redirect, footer links, SMS consent links.
+check "$base/privacy/" "Privacy Policy | Oberon Logistics" "[date it's posted]"
+redirect "$base/privacy" "$base/privacy/"
+for page in / /jobs.html /carriers/ /jobs/cdl-a-dedicated-regional-atlanta/; do
+  check "$base$page" 'href="/privacy/"'
+done
+check "$base/jobs.html" 'href="/privacy/#text-messages"'
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'href="/privacy/#text-messages"'
 
 echo "$fails failure(s)"
 exit $((fails > 0))

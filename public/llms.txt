@@ -18,6 +18,7 @@ Oberon Logistics, LLC is a Landstar Business Capacity Owner (BCO) specializing i
 ## Pages
 - Home: https://oberonlogistics.com/ - Main landing page with capacity operations overview
 - Careers: https://oberonlogistics.com/jobs.html - Job inquiry form for truck drivers and operations roles
+- Privacy Policy: https://oberonlogistics.com/privacy/ - How we collect, use and share personal information, including text messages
 
 ## Business Details
 - Landstar BCO (Business Capacity Owner)
