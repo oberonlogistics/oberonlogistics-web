@@ -73,8 +73,9 @@ for page in / /jobs.html /carriers/ /jobs/cdl-a-dedicated-regional-atlanta/; do
   check "$base$page" "brand/tokens.css"
 done
 for page in / /jobs.html /carriers/ /jobs/cdl-a-dedicated-regional-atlanta/ /404.html; do
-  check "$base$page" "fbq('init', '1186325310594116')"
+  check "$base$page" "fbq('init', '2060442401281911')" "1186325310594116"
 done
+check "$base/js/driverleadform.js" "fbq('track', 'Lead')"
 intake_preflight
 
 if [[ "$base" == "https://oberonlogistics.com" ]]; then

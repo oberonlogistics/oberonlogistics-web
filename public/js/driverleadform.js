@@ -31,7 +31,10 @@
       button.disabled = true;
       show(status, 'Sending…');
       send(readPayload(form)).then(function (message) {
-        if (message.ok) form.reset();
+        if (message.ok) {
+          form.reset();
+          trackLead();
+        }
         show(status, message.text);
       }).finally(function () {
         sending = false;
@@ -89,6 +92,15 @@
     }).finally(function () {
       clearTimeout(timer);
     });
+  }
+
+  // Meta Pixel conversion, only after Philo accepted the lead. Event name
+  // only: no form values go to Meta. A blocked pixel must not break the form.
+  function trackLead() {
+    if (typeof fbq !== 'function') return;
+    try {
+      fbq('track', 'Lead');
+    } catch (e) { /* ignore */ }
   }
 
   function lowerFirst(text) {
