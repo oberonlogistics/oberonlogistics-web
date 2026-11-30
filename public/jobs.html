@@ -204,10 +204,14 @@
               <label for="lead-website">Website</label>
               <input id="lead-website" type="text" name="_hp" tabindex="-1" autocomplete="off">
             </div>
+            <div class="form-check mb-3 text-start">
+              <input class="form-check-input" type="checkbox" id="sms-consent" name="sms_consent" value="Yes">
+              <label class="form-check-label" for="sms-consent">Yes, Oberon Logistics LLC may text me at this number about my application, scheduling and recruiting. Consent is not required to apply and is not a condition of employment. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. We do not share mobile numbers or text-message consent with third parties for their marketing. <a href="/privacy/#text-messages">Privacy Policy</a>.</label>
+            </div>
+            <input type="hidden" name="sms_consent_text_version" value="2026-11-28">
             <div class="text-center">
               <button type="submit" class="btn btn-primary btn-lg">Submit</button>
             </div>
-            <p class="small mt-3 mb-0" data-sms-consent>By clicking Submit, you agree that Oberon Logistics LLC may text you at the mobile number you entered about your application, scheduling and recruiting. Consent to texts is not a condition of employment. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. We do not share mobile numbers or text-message consent with third parties for their marketing. See our <a href="/privacy/#text-messages">Privacy Policy</a>.</p>
             <div data-intake-status class="alert alert-light text-dark text-start mt-3 mb-0" role="status" aria-live="polite" tabindex="-1" hidden></div>
           </form>
         </div>

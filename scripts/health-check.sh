@@ -104,6 +104,13 @@ for page in / /jobs.html /carriers/ /jobs/cdl-a-dedicated-regional-atlanta/; do
 done
 check "$base/jobs.html" 'href="/privacy/#text-messages"'
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'href="/privacy/#text-messages"'
+# Optional SMS-consent checkbox (Option B) and Landstar-only Clearinghouse wording (#53).
+check "$base/jobs.html" 'name="sms_consent"' "data-sms-consent"
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="sms_consent"' "data-sms-consent"
+check "$base/jobs.html" 'sms_consent_text_version" value="2026-11-28"'
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'sms_consent_text_version" value="2026-11-28"'
+check "$base/privacy/" "we text you only if you check the optional box"
+check "$base/privacy/" "Landstar queries the Clearinghouse"
 
 echo "$fails failure(s)"
 exit $((fails > 0))
