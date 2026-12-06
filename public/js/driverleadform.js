@@ -44,11 +44,14 @@
   });
 
   function firstInvalid(form) {
-    Array.prototype.forEach.call(form.querySelectorAll('input[required]:not([type="radio"])'), function (input) {
-      input.setCustomValidity(input.value.trim() ? '' : 'Required');
-    });
+    Array.prototype.forEach.call(
+      form.querySelectorAll('input[required]:not([type="radio"]), select[required], textarea[required]'),
+      function (input) {
+        input.setCustomValidity(input.value.trim() ? '' : 'Required');
+      }
+    );
     // Not a bare :invalid, which also matches the fieldset around a radio group.
-    return form.querySelector('input:invalid, textarea:invalid');
+    return form.querySelector('input:invalid, select:invalid, textarea:invalid');
   }
 
   function problemFor(input) {

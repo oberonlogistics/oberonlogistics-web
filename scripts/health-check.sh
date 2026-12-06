@@ -90,11 +90,20 @@ if [[ "$base" == "https://oberonlogistics.com" ]]; then
 fi
 
 check "$base/jobs.html" "./jobs/cdl-a-dedicated-regional-atlanta/"
+check "$base/jobs.html" "CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta"
+check "$base/jobs.html" "Hazmat required · Loads start in Fairburn, GA · \$0.70/mi + \$0.05/mi bonus"
+check "$base/jobs.html" "driverleadform.js?v=4"
 redirect "$base/jobs" "$base/jobs.html"
 redirect "$base/jobs/" "$base/jobs.html"
-check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "CDL-A Company Driver: Dedicated Regional out of Atlanta"
-check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js"
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta"
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "Hazmat endorsement required. Loads start in Fairburn, GA."
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js?v=4"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'id="apply"' "Apply on this page"
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="fairburn_start"'
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="home_state"' "lives_in_georgia"
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="applicant_questions"'
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" '"@type": "JobPosting"'
+check "$base/sitemap.xml" "https://oberonlogistics.com/jobs/cdl-a-dedicated-regional-atlanta/"
 redirect "$base/jobs/cdl-a-dedicated-regional-atlanta" "$base/jobs/cdl-a-dedicated-regional-atlanta/"
 # Privacy Policy (#51): page, trailing-slash redirect, footer links, SMS consent links.
 check "$base/privacy/" "Privacy Policy | Oberon Logistics" "[date it's posted]"
