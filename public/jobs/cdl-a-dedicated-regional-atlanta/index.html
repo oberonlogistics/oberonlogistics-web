@@ -186,6 +186,11 @@
               <label class="form-label" for="driver-phone">Phone</label>
               <input id="driver-phone" type="tel" class="form-control" name="phone" autocomplete="tel" data-label="Phone" required>
             </div>
+            <div class="form-check mb-3 text-start">
+              <input class="form-check-input" type="checkbox" id="sms-consent" name="sms_consent" value="Yes">
+              <label class="form-check-label" for="sms-consent">Yes, Oberon Logistics LLC may text me at this number about my application, scheduling and recruiting. Consent is not required to apply and is not a condition of employment. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. We do not share mobile numbers or text-message consent with third parties for their marketing. <a href="/privacy/#text-messages">Privacy Policy</a>.</label>
+            </div>
+            <input type="hidden" name="sms_consent_text_version" value="2026-11-28">
             <fieldset class="mb-3">
               <legend class="form-label fs-6">Are you at least 23 years old?</legend>
               <div class="form-check form-check-inline">
@@ -358,11 +363,6 @@
               <label for="driver-website">Website</label>
               <input id="driver-website" type="text" name="_hp" tabindex="-1" autocomplete="off">
             </div>
-            <div class="form-check mb-3 text-start">
-              <input class="form-check-input" type="checkbox" id="sms-consent" name="sms_consent" value="Yes">
-              <label class="form-check-label" for="sms-consent">Yes, Oberon Logistics LLC may text me at this number about my application, scheduling and recruiting. Consent is not required to apply and is not a condition of employment. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. We do not share mobile numbers or text-message consent with third parties for their marketing. <a href="/privacy/#text-messages">Privacy Policy</a>.</label>
-            </div>
-            <input type="hidden" name="sms_consent_text_version" value="2026-11-28">
             <div class="mb-3">
               <label class="form-label" for="driver-applicant-questions">Any questions for us? We'll answer them when we reach out. <span class="text-muted">(optional)</span></label>
               <textarea id="driver-applicant-questions" class="form-control" name="applicant_questions" rows="3" maxlength="1000" data-label="Any questions for us?"></textarea>
