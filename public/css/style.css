@@ -372,7 +372,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Form Styling */
-.form-control {
+.form-control,
+.form-select {
   border-radius: 0.5rem;
   padding: 0.875rem 1rem;
   border: 2px solid var(--color-gray-200);
@@ -380,13 +381,73 @@ h1, h2, h3, h4, h5, h6 {
   transition: all 0.2s ease;
 }
 
-.form-control:focus {
+.form-control:focus,
+.form-select:focus {
   border-color: var(--color-green);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ol-color-accent) 15%, transparent);
 }
 
 .form-control::placeholder {
   color: var(--color-gray-600);
+}
+
+/* Recruiting application: section chrome (no pay/requirement claims in titles) */
+.driver-form-section {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.driver-form-section-title {
+  float: none;
+  width: 100%;
+  margin-bottom: 1rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--color-gray-200);
+  color: var(--color-heading);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Fixed Apply jump on the job posting (body.jobs-page) */
+.jobs-page .jobs-apply-jump {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1020;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  background: var(--color-green);
+  color: #fff !important;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+}
+
+.jobs-page .jobs-apply-jump:hover,
+.jobs-page .jobs-apply-jump:focus-visible {
+  background: var(--color-green-dark);
+  color: #fff !important;
+  outline: 2px solid var(--color-green-light);
+  outline-offset: 2px;
+}
+
+#apply:target,
+#apply {
+  scroll-margin-top: 5rem;
+}
+
+@media (max-width: 575.98px) {
+  /* Stack Yes/No radios on small screens instead of cramped inline pairs */
+  .driver-form .form-check-inline {
+    display: flex;
+    width: 100%;
+    margin-right: 0;
+    margin-bottom: 0.35rem;
+  }
 }
 
 /* Footer */
@@ -546,14 +607,21 @@ footer p {
   border-color: var(--color-gray-200);
 }
 
-[data-theme="dark"] .form-control {
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select {
   background-color: var(--ol-color-bg);
   color: var(--color-gray-800);
 }
 
-[data-theme="dark"] .form-control:focus {
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus {
   border-color: var(--color-green-light);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ol-color-focus) 30%, transparent);
+}
+
+[data-theme="dark"] .driver-form-section-title {
+  border-bottom-color: var(--color-gray-200);
+  color: var(--color-gray-800);
 }
 
 [data-theme="dark"] .form-check-input {

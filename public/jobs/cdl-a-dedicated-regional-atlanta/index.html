@@ -161,6 +161,9 @@
           <li>Felony and misdemeanor charges reviewed case by case</li>
           <li>Must pass Landstar driver qualification (about 2–4 weeks)</li>
         </ul>
+        <p class="mt-4 mb-0">
+          <a class="btn btn-success btn-lg" href="#apply">Apply</a>
+        </p>
       </div>
     </div>
   </div>
@@ -172,193 +175,214 @@
         <div class="card bg-light text-dark p-4">
           <h2 class="h4 text-dark">Apply</h2>
           <p class="mb-4">All questions are required unless marked optional. Do not include your SSN, CDL number, or date of birth.</p>
-          <form id="form-driver-lead" method="post" data-intake-form novalidate>
+          <form id="form-driver-lead" class="driver-form" method="post" data-intake-form novalidate>
             <input type="hidden" name="source_form" value="CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta">
-            <div class="mb-3">
-              <label class="form-label" for="driver-name">Full name</label>
-              <input id="driver-name" type="text" class="form-control" name="name" autocomplete="name" data-label="Full name" required>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="driver-email">Email</label>
-              <input id="driver-email" type="email" class="form-control" name="email" autocomplete="email" data-label="Email" required>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="driver-phone">Phone</label>
-              <input id="driver-phone" type="tel" class="form-control" name="phone" autocomplete="tel" data-label="Phone" required>
-            </div>
-            <div class="form-check mb-3 text-start">
-              <input class="form-check-input" type="checkbox" id="sms-consent" name="sms_consent" value="Yes">
-              <label class="form-check-label" for="sms-consent">Yes, Oberon Logistics LLC may text me at this number about my application, scheduling and recruiting. Consent is not required to apply and is not a condition of employment. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. We do not share mobile numbers or text-message consent with third parties for their marketing. <a href="/privacy/#text-messages">Privacy Policy</a>.</label>
-            </div>
-            <input type="hidden" name="sms_consent_text_version" value="2026-11-28">
-            <fieldset class="mb-3">
-              <legend class="form-label fs-6">Are you at least 23 years old?</legend>
-              <div class="form-check form-check-inline">
-                <input id="driver-age_23_plus-yes" class="form-check-input" type="radio" name="age_23_plus" value="Yes" data-label="Are you at least 23 years old?" required>
-                <label class="form-check-label" for="driver-age_23_plus-yes">Yes</label>
+
+            <fieldset class="driver-form-section mb-4">
+              <legend class="driver-form-section-title h6">Contact</legend>
+              <div class="mb-3">
+                <label class="form-label" for="driver-name">Full name</label>
+                <input id="driver-name" type="text" class="form-control" name="name" autocomplete="name" data-label="Full name" required>
               </div>
-              <div class="form-check form-check-inline">
-                <input id="driver-age_23_plus-no" class="form-check-input" type="radio" name="age_23_plus" value="No" required>
-                <label class="form-check-label" for="driver-age_23_plus-no">No</label>
+              <div class="mb-3">
+                <label class="form-label" for="driver-email">Email</label>
+                <input id="driver-email" type="email" class="form-control" name="email" autocomplete="email" data-label="Email" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="driver-phone">Phone</label>
+                <input id="driver-phone" type="tel" class="form-control" name="phone" autocomplete="tel" data-label="Phone" required>
+              </div>
+              <div class="form-check mb-0 text-start">
+                <input class="form-check-input" type="checkbox" id="sms-consent" name="sms_consent" value="Yes">
+                <label class="form-check-label" for="sms-consent">Yes, Oberon Logistics LLC may text me at this number about my application, scheduling and recruiting. Consent is not required to apply and is not a condition of employment. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. We do not share mobile numbers or text-message consent with third parties for their marketing. <a href="/privacy/#text-messages">Privacy Policy</a>.</label>
+              </div>
+              <input type="hidden" name="sms_consent_text_version" value="2026-11-28">
+            </fieldset>
+
+            <fieldset class="driver-form-section mb-4">
+              <legend class="driver-form-section-title h6">Qualifications</legend>
+              <fieldset class="mb-3">
+                <legend class="form-label fs-6">Are you at least 23 years old?</legend>
+                <div class="form-check form-check-inline">
+                  <input id="driver-age_23_plus-yes" class="form-check-input" type="radio" name="age_23_plus" value="Yes" data-label="Are you at least 23 years old?" required>
+                  <label class="form-check-label" for="driver-age_23_plus-yes">Yes</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input id="driver-age_23_plus-no" class="form-check-input" type="radio" name="age_23_plus" value="No" required>
+                  <label class="form-check-label" for="driver-age_23_plus-no">No</label>
+                </div>
+              </fieldset>
+              <fieldset class="mb-3">
+                <legend class="form-label fs-6">Do you hold a valid Class A CDL (any state)?</legend>
+                <div class="form-check form-check-inline">
+                  <input id="driver-class_a_cdl-yes" class="form-check-input" type="radio" name="class_a_cdl" value="Yes" data-label="Do you hold a valid Class A CDL (any state)?" required>
+                  <label class="form-check-label" for="driver-class_a_cdl-yes">Yes</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input id="driver-class_a_cdl-no" class="form-check-input" type="radio" name="class_a_cdl" value="No" required>
+                  <label class="form-check-label" for="driver-class_a_cdl-no">No</label>
+                </div>
+              </fieldset>
+              <fieldset class="mb-3">
+                <legend class="form-label fs-6">Do you currently hold a hazmat (H or X) endorsement?</legend>
+                <div class="form-check form-check-inline">
+                  <input id="driver-hazmat_endorsement-yes" class="form-check-input" type="radio" name="hazmat_endorsement" value="Yes" data-label="Do you currently hold a hazmat (H or X) endorsement?" required>
+                  <label class="form-check-label" for="driver-hazmat_endorsement-yes">Yes</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input id="driver-hazmat_endorsement-no" class="form-check-input" type="radio" name="hazmat_endorsement" value="No" required>
+                  <label class="form-check-label" for="driver-hazmat_endorsement-no">No</label>
+                </div>
+              </fieldset>
+              <fieldset class="mb-3">
+                <legend class="form-label fs-6">Do you have at least 12 months of OTR experience in the last 36 months?</legend>
+                <div class="form-check form-check-inline">
+                  <input id="driver-otr_12_of_last_36_months-yes" class="form-check-input" type="radio" name="otr_12_of_last_36_months" value="Yes" data-label="Do you have at least 12 months of OTR experience in the last 36 months?" required>
+                  <label class="form-check-label" for="driver-otr_12_of_last_36_months-yes">Yes</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input id="driver-otr_12_of_last_36_months-no" class="form-check-input" type="radio" name="otr_12_of_last_36_months" value="No" required>
+                  <label class="form-check-label" for="driver-otr_12_of_last_36_months-no">No</label>
+                </div>
+              </fieldset>
+              <div class="mb-0">
+                <label class="form-label" for="driver-cdl-years">Approximate years of CDL driving experience</label>
+                <input id="driver-cdl-years" type="number" class="form-control" name="cdl_years" inputmode="decimal" min="0" max="60" step="any" data-label="Approximate years of CDL driving experience" required>
               </div>
             </fieldset>
-            <fieldset class="mb-3">
-              <legend class="form-label fs-6">Do you hold a valid Class A CDL (any state)?</legend>
-              <div class="form-check form-check-inline">
-                <input id="driver-class_a_cdl-yes" class="form-check-input" type="radio" name="class_a_cdl" value="Yes" data-label="Do you hold a valid Class A CDL (any state)?" required>
-                <label class="form-check-label" for="driver-class_a_cdl-yes">Yes</label>
+
+            <fieldset class="driver-form-section mb-4">
+              <legend class="driver-form-section-title h6">Safety</legend>
+              <fieldset class="mb-3">
+                <legend class="form-label fs-6">Have you had a DOT-recordable preventable accident in the last 12 months?</legend>
+                <div class="form-check form-check-inline">
+                  <input id="driver-preventable_accident_last_12_months-yes" class="form-check-input" type="radio" name="preventable_accident_last_12_months" value="Yes" data-label="Have you had a DOT-recordable preventable accident in the last 12 months?" required>
+                  <label class="form-check-label" for="driver-preventable_accident_last_12_months-yes">Yes</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input id="driver-preventable_accident_last_12_months-no" class="form-check-input" type="radio" name="preventable_accident_last_12_months" value="No" required>
+                  <label class="form-check-label" for="driver-preventable_accident_last_12_months-no">No</label>
+                </div>
+              </fieldset>
+              <fieldset class="mb-3">
+                <legend class="form-label fs-6">Have you been convicted of a DUI/DWI in the last 60 months?</legend>
+                <div class="form-check form-check-inline">
+                  <input id="driver-dui_dwi_last_60_months-yes" class="form-check-input" type="radio" name="dui_dwi_last_60_months" value="Yes" data-label="Have you been convicted of a DUI/DWI in the last 60 months?" required>
+                  <label class="form-check-label" for="driver-dui_dwi_last_60_months-yes">Yes</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input id="driver-dui_dwi_last_60_months-no" class="form-check-input" type="radio" name="dui_dwi_last_60_months" value="No" required>
+                  <label class="form-check-label" for="driver-dui_dwi_last_60_months-no">No</label>
+                </div>
+              </fieldset>
+              <fieldset class="mb-0">
+                <legend class="form-label fs-6">Have you ever tested positive on, or refused, a DOT drug or alcohol test?</legend>
+                <div class="form-check form-check-inline">
+                  <input id="driver-dot_test_positive_or_refused-yes" class="form-check-input" type="radio" name="dot_test_positive_or_refused" value="Yes" data-label="Have you ever tested positive on, or refused, a DOT drug or alcohol test?" required>
+                  <label class="form-check-label" for="driver-dot_test_positive_or_refused-yes">Yes</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input id="driver-dot_test_positive_or_refused-no" class="form-check-input" type="radio" name="dot_test_positive_or_refused" value="No" required>
+                  <label class="form-check-label" for="driver-dot_test_positive_or_refused-no">No</label>
+                </div>
+              </fieldset>
+            </fieldset>
+
+            <fieldset class="driver-form-section mb-4">
+              <legend class="driver-form-section-title h6">Location</legend>
+              <fieldset class="mb-3">
+                <legend class="form-label fs-6">Loads start in Fairburn, GA. Please confirm you've read this.</legend>
+                <div class="form-check form-check-inline">
+                  <input id="driver-fairburn_start-got-it" class="form-check-input" type="radio" name="fairburn_start" value="Got it" data-label="Loads start in Fairburn, GA. Please confirm you've read this." required>
+                  <label class="form-check-label" for="driver-fairburn_start-got-it">Got it</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input id="driver-fairburn_start-questions" class="form-check-input" type="radio" name="fairburn_start" value="I have questions about this" required>
+                  <label class="form-check-label" for="driver-fairburn_start-questions">I have questions about this</label>
+                </div>
+              </fieldset>
+              <div class="mb-3">
+                <label class="form-label" for="driver-home-state">What state do you live in?</label>
+                <select id="driver-home-state" class="form-select" name="home_state" autocomplete="address-level1" data-label="What state do you live in?" required>
+                  <option value="" selected disabled>Select a state</option>
+                  <option value="AL">Alabama</option>
+                  <option value="AK">Alaska</option>
+                  <option value="AZ">Arizona</option>
+                  <option value="AR">Arkansas</option>
+                  <option value="CA">California</option>
+                  <option value="CO">Colorado</option>
+                  <option value="CT">Connecticut</option>
+                  <option value="DE">Delaware</option>
+                  <option value="DC">District of Columbia</option>
+                  <option value="FL">Florida</option>
+                  <option value="GA">Georgia</option>
+                  <option value="HI">Hawaii</option>
+                  <option value="ID">Idaho</option>
+                  <option value="IL">Illinois</option>
+                  <option value="IN">Indiana</option>
+                  <option value="IA">Iowa</option>
+                  <option value="KS">Kansas</option>
+                  <option value="KY">Kentucky</option>
+                  <option value="LA">Louisiana</option>
+                  <option value="ME">Maine</option>
+                  <option value="MD">Maryland</option>
+                  <option value="MA">Massachusetts</option>
+                  <option value="MI">Michigan</option>
+                  <option value="MN">Minnesota</option>
+                  <option value="MS">Mississippi</option>
+                  <option value="MO">Missouri</option>
+                  <option value="MT">Montana</option>
+                  <option value="NE">Nebraska</option>
+                  <option value="NV">Nevada</option>
+                  <option value="NH">New Hampshire</option>
+                  <option value="NJ">New Jersey</option>
+                  <option value="NM">New Mexico</option>
+                  <option value="NY">New York</option>
+                  <option value="NC">North Carolina</option>
+                  <option value="ND">North Dakota</option>
+                  <option value="OH">Ohio</option>
+                  <option value="OK">Oklahoma</option>
+                  <option value="OR">Oregon</option>
+                  <option value="PA">Pennsylvania</option>
+                  <option value="RI">Rhode Island</option>
+                  <option value="SC">South Carolina</option>
+                  <option value="SD">South Dakota</option>
+                  <option value="TN">Tennessee</option>
+                  <option value="TX">Texas</option>
+                  <option value="UT">Utah</option>
+                  <option value="VT">Vermont</option>
+                  <option value="VA">Virginia</option>
+                  <option value="WA">Washington</option>
+                  <option value="WV">West Virginia</option>
+                  <option value="WI">Wisconsin</option>
+                  <option value="WY">Wyoming</option>
+                </select>
               </div>
-              <div class="form-check form-check-inline">
-                <input id="driver-class_a_cdl-no" class="form-check-input" type="radio" name="class_a_cdl" value="No" required>
-                <label class="form-check-label" for="driver-class_a_cdl-no">No</label>
+              <div class="mb-3">
+                <label class="form-label" for="driver-metro">City</label>
+                <input id="driver-metro" type="text" class="form-control" name="city_metro" autocomplete="address-level2" data-label="City" required>
+              </div>
+              <fieldset class="mb-0">
+                <legend class="form-label fs-6">Willing to run dedicated regional out of Atlanta?</legend>
+                <div class="form-check form-check-inline">
+                  <input id="driver-dedicated_regional_atlanta-yes" class="form-check-input" type="radio" name="dedicated_regional_atlanta" value="Yes" data-label="Willing to run dedicated regional out of Atlanta?" required>
+                  <label class="form-check-label" for="driver-dedicated_regional_atlanta-yes">Yes</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input id="driver-dedicated_regional_atlanta-no" class="form-check-input" type="radio" name="dedicated_regional_atlanta" value="No" required>
+                  <label class="form-check-label" for="driver-dedicated_regional_atlanta-no">No</label>
+                </div>
+              </fieldset>
+            </fieldset>
+
+            <fieldset class="driver-form-section mb-4">
+              <legend class="driver-form-section-title h6">Timing</legend>
+              <div class="mb-0">
+                <label class="form-label" for="driver-start">Earliest start date, allowing 2–4 weeks for Landstar qualification</label>
+                <input id="driver-start" type="date" class="form-control" name="earliest_start" data-label="Earliest start date, allowing 2–4 weeks for Landstar qualification" required>
               </div>
             </fieldset>
-            <fieldset class="mb-3">
-              <legend class="form-label fs-6">Do you currently hold a hazmat (H or X) endorsement?</legend>
-              <div class="form-check form-check-inline">
-                <input id="driver-hazmat_endorsement-yes" class="form-check-input" type="radio" name="hazmat_endorsement" value="Yes" data-label="Do you currently hold a hazmat (H or X) endorsement?" required>
-                <label class="form-check-label" for="driver-hazmat_endorsement-yes">Yes</label>
-              </div>
-              <div class="form-check form-check-inline">
-                <input id="driver-hazmat_endorsement-no" class="form-check-input" type="radio" name="hazmat_endorsement" value="No" required>
-                <label class="form-check-label" for="driver-hazmat_endorsement-no">No</label>
-              </div>
-            </fieldset>
-            <fieldset class="mb-3">
-              <legend class="form-label fs-6">Do you have at least 12 months of OTR experience in the last 36 months?</legend>
-              <div class="form-check form-check-inline">
-                <input id="driver-otr_12_of_last_36_months-yes" class="form-check-input" type="radio" name="otr_12_of_last_36_months" value="Yes" data-label="Do you have at least 12 months of OTR experience in the last 36 months?" required>
-                <label class="form-check-label" for="driver-otr_12_of_last_36_months-yes">Yes</label>
-              </div>
-              <div class="form-check form-check-inline">
-                <input id="driver-otr_12_of_last_36_months-no" class="form-check-input" type="radio" name="otr_12_of_last_36_months" value="No" required>
-                <label class="form-check-label" for="driver-otr_12_of_last_36_months-no">No</label>
-              </div>
-            </fieldset>
-            <div class="mb-3">
-              <label class="form-label" for="driver-cdl-years">Approximate years of CDL driving experience</label>
-              <input id="driver-cdl-years" type="number" class="form-control" name="cdl_years" inputmode="decimal" min="0" max="60" step="any" data-label="Approximate years of CDL driving experience" required>
-            </div>
-            <fieldset class="mb-3">
-              <legend class="form-label fs-6">Have you had a DOT-recordable preventable accident in the last 12 months?</legend>
-              <div class="form-check form-check-inline">
-                <input id="driver-preventable_accident_last_12_months-yes" class="form-check-input" type="radio" name="preventable_accident_last_12_months" value="Yes" data-label="Have you had a DOT-recordable preventable accident in the last 12 months?" required>
-                <label class="form-check-label" for="driver-preventable_accident_last_12_months-yes">Yes</label>
-              </div>
-              <div class="form-check form-check-inline">
-                <input id="driver-preventable_accident_last_12_months-no" class="form-check-input" type="radio" name="preventable_accident_last_12_months" value="No" required>
-                <label class="form-check-label" for="driver-preventable_accident_last_12_months-no">No</label>
-              </div>
-            </fieldset>
-            <fieldset class="mb-3">
-              <legend class="form-label fs-6">Have you been convicted of a DUI/DWI in the last 60 months?</legend>
-              <div class="form-check form-check-inline">
-                <input id="driver-dui_dwi_last_60_months-yes" class="form-check-input" type="radio" name="dui_dwi_last_60_months" value="Yes" data-label="Have you been convicted of a DUI/DWI in the last 60 months?" required>
-                <label class="form-check-label" for="driver-dui_dwi_last_60_months-yes">Yes</label>
-              </div>
-              <div class="form-check form-check-inline">
-                <input id="driver-dui_dwi_last_60_months-no" class="form-check-input" type="radio" name="dui_dwi_last_60_months" value="No" required>
-                <label class="form-check-label" for="driver-dui_dwi_last_60_months-no">No</label>
-              </div>
-            </fieldset>
-            <fieldset class="mb-3">
-              <legend class="form-label fs-6">Have you ever tested positive on, or refused, a DOT drug or alcohol test?</legend>
-              <div class="form-check form-check-inline">
-                <input id="driver-dot_test_positive_or_refused-yes" class="form-check-input" type="radio" name="dot_test_positive_or_refused" value="Yes" data-label="Have you ever tested positive on, or refused, a DOT drug or alcohol test?" required>
-                <label class="form-check-label" for="driver-dot_test_positive_or_refused-yes">Yes</label>
-              </div>
-              <div class="form-check form-check-inline">
-                <input id="driver-dot_test_positive_or_refused-no" class="form-check-input" type="radio" name="dot_test_positive_or_refused" value="No" required>
-                <label class="form-check-label" for="driver-dot_test_positive_or_refused-no">No</label>
-              </div>
-            </fieldset>
-            <fieldset class="mb-3">
-              <legend class="form-label fs-6">Loads start in Fairburn, GA. Please confirm you've read this.</legend>
-              <div class="form-check form-check-inline">
-                <input id="driver-fairburn_start-got-it" class="form-check-input" type="radio" name="fairburn_start" value="Got it" data-label="Loads start in Fairburn, GA. Please confirm you've read this." required>
-                <label class="form-check-label" for="driver-fairburn_start-got-it">Got it</label>
-              </div>
-              <div class="form-check form-check-inline">
-                <input id="driver-fairburn_start-questions" class="form-check-input" type="radio" name="fairburn_start" value="I have questions about this" required>
-                <label class="form-check-label" for="driver-fairburn_start-questions">I have questions about this</label>
-              </div>
-            </fieldset>
-            <div class="mb-3">
-              <label class="form-label" for="driver-home-state">What state do you live in?</label>
-              <select id="driver-home-state" class="form-select" name="home_state" autocomplete="address-level1" data-label="What state do you live in?" required>
-                <option value="" selected disabled>Select a state</option>
-                <option value="AL">Alabama</option>
-                <option value="AK">Alaska</option>
-                <option value="AZ">Arizona</option>
-                <option value="AR">Arkansas</option>
-                <option value="CA">California</option>
-                <option value="CO">Colorado</option>
-                <option value="CT">Connecticut</option>
-                <option value="DE">Delaware</option>
-                <option value="DC">District of Columbia</option>
-                <option value="FL">Florida</option>
-                <option value="GA">Georgia</option>
-                <option value="HI">Hawaii</option>
-                <option value="ID">Idaho</option>
-                <option value="IL">Illinois</option>
-                <option value="IN">Indiana</option>
-                <option value="IA">Iowa</option>
-                <option value="KS">Kansas</option>
-                <option value="KY">Kentucky</option>
-                <option value="LA">Louisiana</option>
-                <option value="ME">Maine</option>
-                <option value="MD">Maryland</option>
-                <option value="MA">Massachusetts</option>
-                <option value="MI">Michigan</option>
-                <option value="MN">Minnesota</option>
-                <option value="MS">Mississippi</option>
-                <option value="MO">Missouri</option>
-                <option value="MT">Montana</option>
-                <option value="NE">Nebraska</option>
-                <option value="NV">Nevada</option>
-                <option value="NH">New Hampshire</option>
-                <option value="NJ">New Jersey</option>
-                <option value="NM">New Mexico</option>
-                <option value="NY">New York</option>
-                <option value="NC">North Carolina</option>
-                <option value="ND">North Dakota</option>
-                <option value="OH">Ohio</option>
-                <option value="OK">Oklahoma</option>
-                <option value="OR">Oregon</option>
-                <option value="PA">Pennsylvania</option>
-                <option value="RI">Rhode Island</option>
-                <option value="SC">South Carolina</option>
-                <option value="SD">South Dakota</option>
-                <option value="TN">Tennessee</option>
-                <option value="TX">Texas</option>
-                <option value="UT">Utah</option>
-                <option value="VT">Vermont</option>
-                <option value="VA">Virginia</option>
-                <option value="WA">Washington</option>
-                <option value="WV">West Virginia</option>
-                <option value="WI">Wisconsin</option>
-                <option value="WY">Wyoming</option>
-              </select>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="driver-metro">City</label>
-              <input id="driver-metro" type="text" class="form-control" name="city_metro" autocomplete="address-level2" data-label="City" required>
-            </div>
-            <fieldset class="mb-3">
-              <legend class="form-label fs-6">Willing to run dedicated regional out of Atlanta?</legend>
-              <div class="form-check form-check-inline">
-                <input id="driver-dedicated_regional_atlanta-yes" class="form-check-input" type="radio" name="dedicated_regional_atlanta" value="Yes" data-label="Willing to run dedicated regional out of Atlanta?" required>
-                <label class="form-check-label" for="driver-dedicated_regional_atlanta-yes">Yes</label>
-              </div>
-              <div class="form-check form-check-inline">
-                <input id="driver-dedicated_regional_atlanta-no" class="form-check-input" type="radio" name="dedicated_regional_atlanta" value="No" required>
-                <label class="form-check-label" for="driver-dedicated_regional_atlanta-no">No</label>
-              </div>
-            </fieldset>
-            <div class="mb-3">
-              <label class="form-label" for="driver-start">Earliest start date, allowing 2–4 weeks for Landstar qualification</label>
-              <input id="driver-start" type="text" class="form-control" name="earliest_start" data-label="Earliest start date, allowing 2–4 weeks for Landstar qualification" required>
-            </div>
+
             <div class="jobs-hp" aria-hidden="true">
               <label for="driver-website">Website</label>
               <input id="driver-website" type="text" name="_hp" tabindex="-1" autocomplete="off">
@@ -374,6 +398,8 @@
       </div>
     </div>
   </div>
+
+  <a class="jobs-apply-jump" href="#apply">Apply</a>
 
   <!-- footer -->
   <footer class="container-fluid bg-light text-center small">
