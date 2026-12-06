@@ -83,6 +83,9 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          # pull_request actor is the pusher. Cursor cloud agents push as cursor[bot];
+          # without this the action refuses non-human actors. Explicit list, not '*'.
+          allowed_bots: cursor
           claude_args: |
             --model opus
             --add-dir pr-head
