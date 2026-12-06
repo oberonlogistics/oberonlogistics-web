@@ -1,0 +1,148 @@
+name: Bugbot post
+
+# Runs from the default branch after the Bugbot pull_request workflow finishes.
+# Holds BUGBOT_GH_TOKEN so PR-controlled YAML cannot post approvals with the bot identity.
+# See securely-using-pull_request_target and the workflow_run split pattern in GitHub docs.
+on:
+  workflow_run:
+    workflows: [Bugbot]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  # One post attempt per Bugbot run id (a newer tip starts a new Bugbot run).
+  group: bugbot-post-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  post:
+    # Only post when the review job produced an artifact. Cancelled / failed / skipped
+    # Bugbot runs leave nothing to download.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    env:
+      BOT_LOGIN: ergofobe-bot
+      REPO: ${{ github.repository }}
+      BUGBOT_RUN_ID: ${{ github.event.workflow_run.id }}
+    steps:
+      - name: Download review artifact
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bugbot-review
+          path: ${{ runner.temp }}/bugbot-review
+          run-id: ${{ env.BUGBOT_RUN_ID }}
+          github-token: ${{ github.token }}
+
+      # Draft / fork skips succeed the Bugbot workflow with no artifact. Exit quietly.
+      - name: Require review artifact
+        if: steps.download.outcome != 'success'
+        shell: bash
+        run: |
+          echo "::notice::No bugbot-review artifact on run $BUGBOT_RUN_ID (draft, fork skip, or upload failed). Nothing posted."
+          exit 0
+
+      # No model in this step. It checks the token's login and the tip, then posts the review.
+      - name: Post the review as ergofobe-bot
+        if: steps.download.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.BUGBOT_GH_TOKEN }}
+          RESULT_DIR: ${{ runner.temp }}/bugbot-review
+        shell: bash
+        run: |
+          set -euo pipefail
+          login=$(gh api user --jq .login)
+          if [ "$login" != "$BOT_LOGIN" ]; then
+            echo "::error::BUGBOT_GH_TOKEN authenticates as '$login', not $BOT_LOGIN. Nothing posted."
+            exit 1
+          fi
+
+          PR=$(tr -d '[:space:]' <"$RESULT_DIR/pr")
+          HEAD_SHA=$(tr -d '[:space:]' <"$RESULT_DIR/head_sha")
+          PR_AUTHOR=$(tr -d '[:space:]' <"$RESULT_DIR/pr_author")
+          if ! [[ "$PR" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid PR number in artifact: '$PR'. Nothing posted."
+            exit 1
+          fi
+          if ! [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid head SHA in artifact: '$HEAD_SHA'. Nothing posted."
+            exit 1
+          fi
+
+          REVIEW=$(cat "$RESULT_DIR/review.json")
+          if [ -z "${REVIEW:-}" ]; then
+            echo "::error::The review artifact has no structured output. Nothing posted."
+            exit 1
+          fi
+          jq -e 'type == "object"
+            and (.event | IN("APPROVE","REQUEST_CHANGES"))
+            and (.passes_completed | type == "array")
+            and (.body | type == "string" and length > 0)
+            and (.comments | type == "array")' <<<"$REVIEW" >/dev/null
+
+          # A review missing a pass did not review this tip, so it is never posted, above all as an APPROVE.
+          missing=$(jq -r '["rules","bugs","history","past_reviews","code_comments"] - (.passes_completed // []) | join(", ")' <<<"$REVIEW")
+          if [ -n "$missing" ]; then
+            echo "::error::The review came back without these passes: $missing. Nothing posted."
+            exit 1
+          fi
+          # A pass applies only to the SHA reviewed. A newer push gets its own run.
+          tip=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+          if [ "$tip" != "$HEAD_SHA" ]; then
+            echo "::notice::Head moved from $HEAD_SHA to $tip during review. Nothing posted."
+            exit 0
+          fi
+          # Any Blocking inline forces REQUEST_CHANGES, whatever event came back.
+          verdict=$(jq -r 'if any(.comments[]; .body | test("^\\W*blocking"; "i")) then "REQUEST_CHANGES" else .event end' <<<"$REVIEW")
+          # GitHub refuses APPROVE and REQUEST_CHANGES on your own PR (HTTP 422). On a PR the bot
+          # opened, post a COMMENT with the verdict in the body, and gate by failing the job below.
+          own_pr=false
+          if [ "$PR_AUTHOR" = "$BOT_LOGIN" ]; then
+            own_pr=true
+          fi
+          file="$RUNNER_TEMP/review.json"
+          jq --arg sha "$HEAD_SHA" --arg verdict "$verdict" --argjson own "$own_pr" --arg bot "$BOT_LOGIN" '
+            {commit_id: $sha,
+             event: (if $own then "COMMENT" else $verdict end),
+             body: (if $own
+                    then "**Verdict: \($verdict)** (posted as a comment: \($bot) opened this PR, and GitHub does not let an account approve or request changes on its own PR.)\n\n" + .body
+                    else .body end),
+             comments: [.comments[] | {path, line, side: "RIGHT", body}]}
+          ' <<<"$REVIEW" >"$file"
+          # A COMMENT does not block merge, so on the bot's own PR a Blocking verdict fails the check.
+          gate() {
+            if [ "$own_pr" = true ] && [ "$verdict" = REQUEST_CHANGES ]; then
+              echo "::error::Verdict REQUEST_CHANGES on $HEAD_SHA (posted as a comment on $BOT_LOGIN's own PR)."
+              exit 1
+            fi
+            exit 0
+          }
+          post() {
+            gh api "repos/$REPO/pulls/$PR/reviews" --method POST --input "$1" >"$RUNNER_TEMP/response.json"
+          }
+          echo "Posting $(jq -r .event "$file") (verdict $verdict) with $(jq '.comments | length' "$file") inline comments on $HEAD_SHA."
+          if post "$file"; then
+            gate
+          fi
+          # gh api writes the error body to stdout. Fold findings into the summary only when
+          # GitHub objected to inline placement; any other 422 is reported as it is.
+          reason=$(jq -c '{message, errors}' "$RUNNER_TEMP/response.json" 2>/dev/null || cat "$RUNNER_TEMP/response.json")
+          if [ "$(jq '.comments | length' "$file")" -eq 0 ] ||
+             ! jq -e '[.errors[]? | tostring] | any(test("line|path|position|diff"; "i"))' "$RUNNER_TEMP/response.json" >/dev/null 2>&1; then
+            echo "::error::GitHub refused the review: $reason. Nothing posted."
+            exit 1
+          fi
+          # Move every finding into the summary, never drop one.
+          echo "::warning::GitHub refused the inline comments ($reason). Posting them in the summary instead."
+          jq '.body += "\n\n## Findings GitHub would not place inline\n\n"
+                + ([.comments[] | "- `\(.path):\(.line)` \(.body)"] | join("\n"))
+              | .comments = []' "$file" >"$file.folded"
+          post "$file.folded"
+          gate
