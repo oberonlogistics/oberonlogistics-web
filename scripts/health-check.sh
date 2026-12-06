@@ -102,6 +102,8 @@ check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'id="apply"' "Apply on this
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="fairburn_start"'
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="home_state"' "lives_in_georgia"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="applicant_questions"'
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'href="#apply"'
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'type="date"'
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" '"@type": "JobPosting"'
 check "$base/sitemap.xml" "https://oberonlogistics.com/jobs/cdl-a-dedicated-regional-atlanta/"
 redirect "$base/jobs/cdl-a-dedicated-regional-atlanta" "$base/jobs/cdl-a-dedicated-regional-atlanta/"
@@ -114,6 +116,8 @@ done
 check "$base/jobs.html" 'href="/privacy/#text-messages"'
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'href="/privacy/#text-messages"'
 # Optional SMS-consent checkbox (Option B) and Landstar-only Clearinghouse wording (#53).
+check "$base/jobs.html" "General careers inquiry"
+check "$base/jobs.html" "./jobs/cdl-a-dedicated-regional-atlanta/#apply"
 check "$base/jobs.html" 'name="sms_consent"' "data-sms-consent"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="sms_consent"' "data-sms-consent"
 check "$base/jobs.html" 'sms_consent_text_version" value="2026-11-28"'
