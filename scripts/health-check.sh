@@ -91,7 +91,7 @@ fi
 
 check "$base/jobs.html" "./jobs/cdl-a-dedicated-regional-atlanta/"
 check "$base/jobs.html" "CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta"
-check "$base/jobs.html" "Hazmat required · Loads start in Fairburn, GA · $0.70/mi + $0.05/mi bonus"
+check "$base/jobs.html" "Hazmat required · Loads start in Fairburn, GA · \$0.70/mi + \$0.05/mi bonus"
 check "$base/jobs.html" "driverleadform.js?v=4"
 redirect "$base/jobs" "$base/jobs.html"
 redirect "$base/jobs/" "$base/jobs.html"
