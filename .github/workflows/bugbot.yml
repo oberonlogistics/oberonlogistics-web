@@ -1,10 +1,15 @@
 name: Bugbot
 
-# pull_request_target, unlike the Firebase preview workflow: the bot token approves pull requests, so this file
-# must come from main. On pull_request a branch could edit it to approve itself.
-# PR code is only read here. Nothing from the PR head is installed, built or run.
+# pull_request (not pull_request_target): since 2026-12-02 GitHub blocks pull_request_target in
+# public repos unless an Actions event policy allows it
+# (https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target).
+# Same-repo PRs still get repository secrets; fork PRs are skipped below (and would not get
+# secrets on pull_request anyway). PR code is only read here as data — nothing from the PR
+# head is installed, built or run. The first checkout pins the PR base so CLAUDE.md / .claude/
+# come from the base tip, not the merge commit. Escalation still requires Jim's sign-off on
+# any change to this file before merge (CLAUDE.md), so a branch cannot ship a self-approve.
 on:
-  pull_request_target:
+  pull_request:
     # converted_to_draft only cancels a review in flight: its own job skips below.
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
@@ -17,8 +22,8 @@ concurrency:
 
 jobs:
   review:
-    # pull_request_target would hand fork PRs the secrets, so they are skipped: dev work is pushed
-    # to branches in this repository. A draft is still being worked on,
+    # Fork PRs are skipped: secrets are withheld on pull_request from forks, and dev work is
+    # pushed to branches in this repository. A draft is still being worked on,
     # so marking it ready for review is what starts the review.
     if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
@@ -33,9 +38,11 @@ jobs:
       PR: ${{ github.event.pull_request.number }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
-      # Base branch at the workspace root, so .claude/ and CLAUDE.md come from main.
+      # PR base at the workspace root, so .claude/ and CLAUDE.md come from the base tip
+      # (not the pull_request merge commit, which could include edits to those files).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
