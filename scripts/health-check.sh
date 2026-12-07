@@ -124,6 +124,17 @@ check "$base/jobs.html" 'sms_consent_text_version" value="2026-11-28"'
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'sms_consent_text_version" value="2026-11-28"'
 check "$base/privacy/" "we text you only if you check the optional box"
 check "$base/privacy/" "Landstar queries the Clearinghouse"
+# Issue #61: hidden web_lead on recruiting forms; Meta application-reports
+# privacy copy; footer / 404 "Privacy Policy and ad choices".
+check "$base/jobs.html" 'name="web_lead"'
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="web_lead"'
+check "$base/privacy/" 'id="application-reports-to-meta"'
+check "$base/privacy/" "Application reports to Meta"
+check "$base/privacy/" 'event name ("CRMLead")'
+check "$base/privacy/" "No sharing for marketing"
+for page in / /jobs.html /carriers/ /jobs/cdl-a-dedicated-regional-atlanta/ /privacy/ /404.html; do
+  check "$base$page" "Privacy Policy and ad choices"
+done
 
 echo "$fails failure(s)"
 exit $((fails > 0))
