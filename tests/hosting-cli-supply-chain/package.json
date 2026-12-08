@@ -1,0 +1,12 @@
+{
+  "name": "hosting-cli-supply-chain-tests",
+  "private": true,
+  "type": "module",
+  "description": "Fails while the Hosting workflows install firebase-tools from the npm latest tag.",
+  "scripts": {
+    "test": "node --test run.test.mjs"
+  },
+  "dependencies": {
+    "yaml": "2.8.3"
+  }
+}
