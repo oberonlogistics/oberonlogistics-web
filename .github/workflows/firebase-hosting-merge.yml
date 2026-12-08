@@ -17,6 +17,10 @@ jobs:
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_OBERONLOGISTICS_WEB }}'
+          # Exact version only, never a tag or range: the CLI runs with the
+          # service-account credentials. Bump it in its own reviewed PR, in
+          # both Hosting workflows.
+          firebaseToolsVersion: '15.38.1'
           channelId: live
           projectId: oberonlogistics-web
       - name: Health check production
