@@ -33,10 +33,28 @@ jobs:
         with:
           fetch-depth: 1
 
+      # Without path_to_claude_code_executable the action pipes claude.ai/install.sh into bash,
+      # which runs whatever build the vendor's "latest" pointer names. Pin one build by checksum.
+      # Keep this step identical to "Install pinned Claude Code" in bugbot.yml (see the note there).
+      - name: Install pinned Claude Code
+        shell: bash
+        run: |
+          set -euo pipefail
+          claude_bin="${RUNNER_TEMP}/claude-code/claude"
+          mkdir -p "${RUNNER_TEMP}/claude-code"
+          curl -fsSL --retry 3 -o "$claude_bin" "https://downloads.claude.ai/claude-code-releases/2.1.288/linux-x64/claude"
+          echo "0298068b686e7fdbaf9402a7a587bb7f49c0b0e084de09f69145a0719207640c  ${claude_bin}" | sha256sum -c -
+          chmod +x "$claude_bin"
+          echo "CLAUDE_CODE_EXECUTABLE=${claude_bin}" >> "$GITHUB_ENV"
+
       - name: Run Claude Code
         id: claude
         uses: anthropics/claude-code-action@c2f4d169232dd04172a8377e871179233cbe44bd # v1.0.240
+        # Keeps the pinned binary from replacing itself with "latest".
+        env:
+          DISABLE_AUTOUPDATER: "1"
         with:
+          path_to_claude_code_executable: ${{ env.CLAUDE_CODE_EXECUTABLE }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
           # This is an optional setting that allows Claude to read CI results on PRs
