@@ -81,6 +81,11 @@ for page in / /jobs.html /carriers/ /jobs/cdl-a-dedicated-regional-atlanta/ /404
   check "$base$page" "fbq('init', '2060442401281911')" "1186325310594116"
 done
 check "$base/js/driverleadform.js" "fbq('track', 'Lead')"
+# Issue #63: recruiting phone posted to Philo is digits-only (no leading + or 00).
+check "$base/js/driverleadform.js" "function normalizePhone"
+check "$base/js/driverleadform.js" 'if (s.charAt(0) === '"'"'+'"'"') s = s.slice(1);'
+check "$base/js/driverleadform.js" "if (s.slice(0, 2) === '00') s = s.slice(2);"
+check "$base/js/driverleadform.js" "return s.replace(/\\D/g, '');"
 intake_preflight driverleadform.js
 intake_preflight contactform.js
 
@@ -92,12 +97,12 @@ fi
 check "$base/jobs.html" "./jobs/cdl-a-dedicated-regional-atlanta/"
 check "$base/jobs.html" "CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta"
 check "$base/jobs.html" "Hazmat required · Loads start in Fairburn, GA · \$0.70/mi + \$0.05/mi bonus"
-check "$base/jobs.html" "driverleadform.js?v=4"
+check "$base/jobs.html" "driverleadform.js?v=5"
 redirect "$base/jobs" "$base/jobs.html"
 redirect "$base/jobs/" "$base/jobs.html"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "Hazmat endorsement required. Loads start in Fairburn, GA."
-check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js?v=4"
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js?v=5"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'id="apply"' "Apply on this page"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="fairburn_start"'
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="home_state"' "lives_in_georgia"
