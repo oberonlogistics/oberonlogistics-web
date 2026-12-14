@@ -33,10 +33,15 @@
       sending = true;
       button.disabled = true;
       show(status, 'Sending…');
-      send(readPayload(form)).then(function (message) {
+      // One ID for this attempt: Philo gets event_id in the intake body;
+      // on ok the browser Lead reuses it so Meta can dedupe both.
+      var eventId = newEventId();
+      var payload = readPayload(form);
+      payload.event_id = eventId;
+      send(payload).then(function (message) {
         if (message.ok) {
           form.reset();
-          trackLead(form);
+          trackLead(form, eventId);
         }
         show(status, message.text);
       }).finally(function () {
@@ -113,15 +118,15 @@
   }
 
   // Meta Pixel conversion, only after Philo accepted the lead. Event name
-  // and eventID only: no form values go to Meta. A blocked pixel must not
-  // break the form. eventID lets Meta dedupe a browser Lead against a
-  // Gateway/CAPI copy of the same conversion.
-  function trackLead(form) {
+  // and the same eventID already sent as intake event_id: no form values
+  // go to Meta. A blocked pixel must not break the form. Meta dedupes the
+  // browser Lead against Philo's CAPI Lead when both share this ID.
+  function trackLead(form, eventId) {
     if (form.getAttribute('data-ol-lead-tracked') === '1') return;
     form.setAttribute('data-ol-lead-tracked', '1');
     if (typeof fbq !== 'function') return;
     try {
-      fbq('track', 'Lead', {}, { eventID: newEventId() });
+      fbq('track', 'Lead', {}, { eventID: eventId });
     } catch (e) { /* ignore */ }
   }
 

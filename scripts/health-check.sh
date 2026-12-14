@@ -92,6 +92,9 @@ for page in / /jobs.html /carriers/ /jobs/cdl-a-dedicated-regional-atlanta/ /404
 done
 check "$base/js/driverleadform.js" "fbq('track', 'Lead'"
 check "$base/js/driverleadform.js" "eventID"
+# Issue #73: same event id goes to Philo as event_id and to Meta as eventID.
+check "$base/js/driverleadform.js" "payload.event_id = eventId"
+check "$base/js/driverleadform.js" "eventID: eventId"
 check "$base/js/driverleadform.js" "__olDriverLeadInit"
 # Issue #63: recruiting phone posted to Philo is digits-only (no leading + or 00).
 check "$base/js/driverleadform.js" "function normalizePhone"
@@ -109,7 +112,7 @@ fi
 check "$base/jobs.html" "./jobs/cdl-a-dedicated-regional-atlanta/"
 check "$base/jobs.html" "CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta"
 check "$base/jobs.html" "Hazmat required · Loads start in Fairburn, GA · \$0.70/mi + \$0.05/mi bonus"
-check "$base/jobs.html" "driverleadform.js?v=6"
+check "$base/jobs.html" "driverleadform.js?v=7"
 # Issue #71: exactly one pixel init and one driverleadform.js include per recruiting page.
 exactly_one "$base/jobs.html" "fbq('init', '2060442401281911')"
 exactly_one "$base/jobs.html" "driverleadform.js"
@@ -117,7 +120,7 @@ redirect "$base/jobs" "$base/jobs.html"
 redirect "$base/jobs/" "$base/jobs.html"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "Hazmat endorsement required. Loads start in Fairburn, GA."
-check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js?v=6"
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js?v=7"
 exactly_one "$base/jobs/cdl-a-dedicated-regional-atlanta/" "fbq('init', '2060442401281911')"
 exactly_one "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'id="apply"' "Apply on this page"
