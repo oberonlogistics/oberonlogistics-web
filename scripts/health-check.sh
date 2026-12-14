@@ -102,6 +102,9 @@ check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'id="apply"' "Apply on this
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="fairburn_start"'
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="home_state"' "lives_in_georgia"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="applicant_questions"'
+# Issue #68: optional contact-preference fields on the Atlanta form only.
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="best_time_to_call"'
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="preferred_contact_method"'
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'href="#apply"'
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'type="date"'
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" '"@type": "JobPosting"'
