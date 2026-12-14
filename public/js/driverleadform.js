@@ -69,9 +69,21 @@
     Array.prototype.forEach.call(form.elements, function (input) {
       if (!input.name || input.disabled) return;
       if ((input.type === 'radio' || input.type === 'checkbox') && !input.checked) return;
-      payload[input.name] = input.value.trim();
+      var value = input.value.trim();
+      // Digits-only for Philo/Meta: never send a phone that starts with + or 00.
+      if (input.name === 'phone') value = normalizePhone(value);
+      payload[input.name] = value;
     });
     return payload;
+  }
+
+  // Strip a leading + and/or a leading 00, then keep digits only.
+  // Example: "+1 (404) 555-0100" and "001 404 555 0100" both become "14045550100".
+  function normalizePhone(value) {
+    var s = String(value || '').trim();
+    if (s.charAt(0) === '+') s = s.slice(1);
+    if (s.slice(0, 2) === '00') s = s.slice(2);
+    return s.replace(/\D/g, '');
   }
 
   function send(payload) {
