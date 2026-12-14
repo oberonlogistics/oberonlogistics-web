@@ -193,6 +193,25 @@
                 <label class="form-label" for="driver-phone">Phone</label>
                 <input id="driver-phone" type="tel" class="form-control" name="phone" autocomplete="tel" data-label="Phone" required>
               </div>
+              <div class="mb-3">
+                <label class="form-label" for="driver-best-time">What is the best time to reach you? <span class="text-muted">(optional)</span></label>
+                <input id="driver-best-time" type="text" class="form-control" name="best_time_to_call" data-label="What is the best time to reach you?">
+              </div>
+              <fieldset class="mb-3">
+                <legend class="form-label fs-6">Preferred form of contact <span class="text-muted">(optional)</span></legend>
+                <div class="form-check form-check-inline">
+                  <input id="driver-preferred-contact-email" class="form-check-input" type="radio" name="preferred_contact_method" value="email" data-label="Preferred form of contact">
+                  <label class="form-check-label" for="driver-preferred-contact-email">Email</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input id="driver-preferred-contact-phone" class="form-check-input" type="radio" name="preferred_contact_method" value="phone">
+                  <label class="form-check-label" for="driver-preferred-contact-phone">Phone</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input id="driver-preferred-contact-text" class="form-check-input" type="radio" name="preferred_contact_method" value="text">
+                  <label class="form-check-label" for="driver-preferred-contact-text">Text</label>
+                </div>
+              </fieldset>
               <div class="form-check mb-0 text-start">
                 <input class="form-check-input" type="checkbox" id="sms-consent" name="sms_consent" value="Yes">
                 <label class="form-check-label" for="sms-consent">Yes, Oberon Logistics LLC may text me at this number about my application, scheduling and recruiting. Consent is not required to apply and is not a condition of employment. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. We do not share mobile numbers or text-message consent with third parties for their marketing. <a href="/privacy/#text-messages">Privacy Policy</a>.</label>
