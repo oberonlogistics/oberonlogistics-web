@@ -17,6 +17,16 @@ check() {
   echo "OK   $url"
 }
 
+# 200, and the needle appears exactly once in the body.
+exactly_one() {
+  local url="$1" needle="$2" body code count
+  body=$(curl -sS --max-time 20 -w '\n%{http_code}' "$url") || { fail "$url curl error"; return; }
+  code="${body##*$'\n'}"
+  [[ "$code" == "200" ]] || { fail "$url HTTP $code"; return; }
+  count=$(grep -F -o -- "$needle" <<<"$body" | wc -l | tr -d ' ')
+  [[ "$count" == "1" ]] || { fail "$url want exactly one '$needle', got $count"; return; }
+  echo "OK   $url exactly one: $needle"
+}
 # 301 to exactly the expected location.
 redirect() {
   local url="$1" want="$2" got
@@ -80,7 +90,9 @@ done
 for page in / /jobs.html /carriers/ /jobs/cdl-a-dedicated-regional-atlanta/ /404.html /privacy/; do
   check "$base$page" "fbq('init', '2060442401281911')" "1186325310594116"
 done
-check "$base/js/driverleadform.js" "fbq('track', 'Lead')"
+check "$base/js/driverleadform.js" "fbq('track', 'Lead'"
+check "$base/js/driverleadform.js" "eventID"
+check "$base/js/driverleadform.js" "__olDriverLeadInit"
 # Issue #63: recruiting phone posted to Philo is digits-only (no leading + or 00).
 check "$base/js/driverleadform.js" "function normalizePhone"
 check "$base/js/driverleadform.js" 'if (s.charAt(0) === '"'"'+'"'"') s = s.slice(1);'
@@ -97,12 +109,17 @@ fi
 check "$base/jobs.html" "./jobs/cdl-a-dedicated-regional-atlanta/"
 check "$base/jobs.html" "CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta"
 check "$base/jobs.html" "Hazmat required · Loads start in Fairburn, GA · \$0.70/mi + \$0.05/mi bonus"
-check "$base/jobs.html" "driverleadform.js?v=5"
+check "$base/jobs.html" "driverleadform.js?v=6"
+# Issue #71: exactly one pixel init and one driverleadform.js include per recruiting page.
+exactly_one "$base/jobs.html" "fbq('init', '2060442401281911')"
+exactly_one "$base/jobs.html" "driverleadform.js"
 redirect "$base/jobs" "$base/jobs.html"
 redirect "$base/jobs/" "$base/jobs.html"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "Hazmat endorsement required. Loads start in Fairburn, GA."
-check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js?v=5"
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js?v=6"
+exactly_one "$base/jobs/cdl-a-dedicated-regional-atlanta/" "fbq('init', '2060442401281911')"
+exactly_one "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'id="apply"' "Apply on this page"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="fairburn_start"'
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="home_state"' "lives_in_georgia"

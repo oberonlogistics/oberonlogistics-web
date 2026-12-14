@@ -4,6 +4,9 @@
 // Careers inquiry) post to Philo intake. With the flag off, submit validates
 // locally and sends nothing.
 (function () {
+  if (window.__olDriverLeadInit) return;
+  window.__olDriverLeadInit = true;
+
   const LEADS_ENABLED = true;
   const INTAKE_URL = 'https://philo.oberonlogistics.com/api/intake/185cb5e8b9d518811e281e320036b771705d2d4c33655703';
   const TIMEOUT_MS = 20000;
@@ -33,7 +36,7 @@
       send(readPayload(form)).then(function (message) {
         if (message.ok) {
           form.reset();
-          trackLead();
+          trackLead(form);
         }
         show(status, message.text);
       }).finally(function () {
@@ -110,12 +113,23 @@
   }
 
   // Meta Pixel conversion, only after Philo accepted the lead. Event name
-  // only: no form values go to Meta. A blocked pixel must not break the form.
-  function trackLead() {
+  // and eventID only: no form values go to Meta. A blocked pixel must not
+  // break the form. eventID lets Meta dedupe a browser Lead against a
+  // Gateway/CAPI copy of the same conversion.
+  function trackLead(form) {
+    if (form.getAttribute('data-ol-lead-tracked') === '1') return;
+    form.setAttribute('data-ol-lead-tracked', '1');
     if (typeof fbq !== 'function') return;
     try {
-      fbq('track', 'Lead');
+      fbq('track', 'Lead', {}, { eventID: newEventId() });
     } catch (e) { /* ignore */ }
+  }
+
+  function newEventId() {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return 'ol-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
   }
 
   function lowerFirst(text) {
