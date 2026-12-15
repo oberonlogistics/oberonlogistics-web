@@ -46,8 +46,13 @@
     showSending(form);
     send(payloadFor(form, fields)).then(function (outcome) {
       if (outcome === 'ok') {
+        // Philo may 2xx honeypot spam; skip GA4 so it matches a real lead.
+        var honeypot = valueOf(form, '_hp').trim() !== '';
         form.reset();
         showThanks(form);
+        if (!honeypot && typeof gtag === 'function') {
+          gtag('event', 'generate_lead', { form_id: form.id || 'form-lead' });
+        }
         return;
       }
       var email = inboxEmail(form);
