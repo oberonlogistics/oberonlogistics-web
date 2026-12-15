@@ -66,8 +66,8 @@ redirect "$base/carriers" "$base/carriers/"
 # mailto fallback, and never calls the dead Cloud Function.
 check "$base/js/contactform.js" "philo.oberonlogistics.com/api/intake/" "cloudfunctions.net"
 check "$base/js/contactform.js" "info@oberonlogistics.com" "cloudfunctions.net"
-check "$base/" "contactform.js?v=3"
-check "$base/carriers/" "contactform.js?v=3"
+check "$base/" "contactform.js?v=4"
+check "$base/carriers/" "contactform.js?v=4"
 # Recruiting forms: Philo intake handler, loaded by the Careers page.
 check "$base/js/driverleadform.js" "philo.oberonlogistics.com/api/intake/"
 check "$base/js/theme.js" "data-theme-choice"
