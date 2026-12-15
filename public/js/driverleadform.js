@@ -84,21 +84,22 @@
     var payload = {};
     Array.prototype.forEach.call(form.elements, function (input) {
       if (!input.name || input.disabled) return;
-      // web_lead is set below from sms_consent; never take a stale hidden value.
-      if (input.name === 'web_lead') return;
+      // Set below in JS; ignore any HTML value so a stale/duplicate cannot win.
+      if (input.name === 'web_lead' || input.name === 'sms_consent') return;
       if ((input.type === 'radio' || input.type === 'checkbox') && !input.checked) return;
       var value = input.value.trim();
       // Digits-only for Philo/Meta: never send a phone that starts with + or 00.
       if (input.name === 'phone') value = normalizePhone(value);
       payload[input.name] = value;
     });
-    // Philo's Meta CAPI connection uses consentKey "web_lead": the intake
-    // answer must be true to send. Only set it when the SMS consent box is
-    // checked; omit otherwise (absent is not true, same as false).
+    // Philo Meta CAPI consentKey is web_lead: "came from the website". Always
+    // true for every recruiting-form submit so every real website lead can
+    // go to Meta CAPI (Philo still skips CAPI on honeypot spam).
+    payload.web_lead = 'true';
+    // Texting consent only — always explicit from the optional checkbox.
+    // Never hard-code true; false when unchecked or when no box is present.
     var smsConsent = form.elements.namedItem('sms_consent');
-    if (smsConsent && smsConsent.checked) {
-      payload.web_lead = 'true';
-    }
+    payload.sms_consent = (smsConsent && smsConsent.checked) ? 'true' : 'false';
     return payload;
   }
 
