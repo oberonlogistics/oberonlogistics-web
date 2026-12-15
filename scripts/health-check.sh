@@ -66,8 +66,14 @@ redirect "$base/carriers" "$base/carriers/"
 # mailto fallback, and never calls the dead Cloud Function.
 check "$base/js/contactform.js" "philo.oberonlogistics.com/api/intake/" "cloudfunctions.net"
 check "$base/js/contactform.js" "info@oberonlogistics.com" "cloudfunctions.net"
-check "$base/" "contactform.js?v=4"
-check "$base/carriers/" "contactform.js?v=4"
+check "$base/" "contactform.js?v=5"
+check "$base/carriers/" "contactform.js?v=5"
+# First-touch attribution helper: once on each recruiting and contact page.
+check "$base/js/attribution.js" "__olAttribution"
+exactly_one "$base/" "attribution.js"
+exactly_one "$base/carriers/" "attribution.js"
+exactly_one "$base/jobs.html" "attribution.js"
+exactly_one "$base/jobs/cdl-a-dedicated-regional-atlanta/" "attribution.js"
 # Recruiting forms: Philo intake handler, loaded by the Careers page.
 check "$base/js/driverleadform.js" "philo.oberonlogistics.com/api/intake/"
 check "$base/js/theme.js" "data-theme-choice"
@@ -116,7 +122,7 @@ fi
 check "$base/jobs.html" "./jobs/cdl-a-dedicated-regional-atlanta/"
 check "$base/jobs.html" "CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta"
 check "$base/jobs.html" "Hazmat required · Loads start in Fairburn, GA · \$0.70/mi + \$0.05/mi bonus"
-check "$base/jobs.html" "driverleadform.js?v=9"
+check "$base/jobs.html" "driverleadform.js?v=10"
 # Issue #71: exactly one pixel init and one driverleadform.js include per recruiting page.
 exactly_one "$base/jobs.html" "fbq('init', '2060442401281911')"
 exactly_one "$base/jobs.html" "driverleadform.js"
@@ -124,7 +130,7 @@ redirect "$base/jobs" "$base/jobs.html"
 redirect "$base/jobs/" "$base/jobs.html"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "Hazmat endorsement required. Loads start in Fairburn, GA."
-check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js?v=9"
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js?v=10"
 exactly_one "$base/jobs/cdl-a-dedicated-regional-atlanta/" "fbq('init', '2060442401281911')"
 exactly_one "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'id="apply"' "Apply on this page"
@@ -156,6 +162,10 @@ check "$base/jobs.html" 'sms_consent_text_version" value="2026-11-28"'
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'sms_consent_text_version" value="2026-11-28"'
 check "$base/privacy/" "we text you only if you check the optional box"
 check "$base/privacy/" "Landstar queries the Clearinghouse"
+# Ad attribution capture: privacy copy for UTM / click IDs kept with submissions.
+check "$base/privacy/" "ad and campaign identifiers"
+check "$base/js/driverleadform.js" "__olAttribution.applyTo"
+check "$base/js/contactform.js" "__olAttribution.applyTo"
 # Issue #61: hidden web_lead on recruiting forms; Meta application-reports
 # privacy copy; footer / 404 "Privacy Policy and ad choices".
 check "$base/jobs.html" 'name="web_lead"'

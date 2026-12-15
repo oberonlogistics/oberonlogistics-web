@@ -38,6 +38,11 @@
       var eventId = newEventId();
       var payload = readPayload(form);
       payload.event_id = eventId;
+      // First-touch UTM / click IDs / referrer / landing for Philo only
+      // (ADR-0018 top-level intake keys). Never sent to Meta or GA4.
+      if (window.__olAttribution && typeof window.__olAttribution.applyTo === 'function') {
+        try { window.__olAttribution.applyTo(payload); } catch (e) { /* ignore */ }
+      }
       // Philo returns 201 for honeypot spam but never sends CAPI; skip the
       // browser Lead so Meta does not get an unmatched pixel event.
       var honeypot = typeof payload._hp === 'string' && payload._hp.trim() !== '';

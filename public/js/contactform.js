@@ -66,7 +66,7 @@
   // Flat on purpose: Philo maps name/email/phone to columns and keeps every
   // other top-level key in the lead's `fields`.
   function payloadFor(formEl, fields) {
-    return {
+    var payload = {
       name: fields.name.trim(),
       email: fields.email.trim(),
       phone: fields.phone.trim(),
@@ -74,6 +74,12 @@
       source_form: String(formEl.getAttribute('data-source-form') || ''),
       _hp: valueOf(formEl, '_hp')
     };
+    // First-touch UTM / click IDs / referrer / landing for Philo only
+    // (ADR-0018 top-level intake keys). Never sent to Meta or GA4.
+    if (window.__olAttribution && typeof window.__olAttribution.applyTo === 'function') {
+      try { window.__olAttribution.applyTo(payload); } catch (e) { /* ignore */ }
+    }
+    return payload;
   }
 
   // Resolves to 'ok' (2xx), 'busy' (429) or 'failed' (anything else).
