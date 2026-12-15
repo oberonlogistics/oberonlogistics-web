@@ -84,12 +84,21 @@
     var payload = {};
     Array.prototype.forEach.call(form.elements, function (input) {
       if (!input.name || input.disabled) return;
+      // web_lead is set below from sms_consent; never take a stale hidden value.
+      if (input.name === 'web_lead') return;
       if ((input.type === 'radio' || input.type === 'checkbox') && !input.checked) return;
       var value = input.value.trim();
       // Digits-only for Philo/Meta: never send a phone that starts with + or 00.
       if (input.name === 'phone') value = normalizePhone(value);
       payload[input.name] = value;
     });
+    // Philo's Meta CAPI connection uses consentKey "web_lead": the intake
+    // answer must be true to send. Only set it when the SMS consent box is
+    // checked; omit otherwise (absent is not true, same as false).
+    var smsConsent = form.elements.namedItem('sms_consent');
+    if (smsConsent && smsConsent.checked) {
+      payload.web_lead = 'true';
+    }
     return payload;
   }
 

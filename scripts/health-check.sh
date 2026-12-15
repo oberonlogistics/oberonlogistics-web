@@ -122,7 +122,7 @@ fi
 check "$base/jobs.html" "./jobs/cdl-a-dedicated-regional-atlanta/"
 check "$base/jobs.html" "CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta"
 check "$base/jobs.html" "Hazmat required · Loads start in Fairburn, GA · \$0.70/mi + \$0.05/mi bonus"
-check "$base/jobs.html" "driverleadform.js?v=10"
+check "$base/jobs.html" "driverleadform.js?v=11"
 # Issue #71: exactly one pixel init and one driverleadform.js include per recruiting page.
 exactly_one "$base/jobs.html" "fbq('init', '2060442401281911')"
 exactly_one "$base/jobs.html" "driverleadform.js"
@@ -130,7 +130,7 @@ redirect "$base/jobs" "$base/jobs.html"
 redirect "$base/jobs/" "$base/jobs.html"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "CDL-A Hazmat Company Driver: Dedicated Regional out of Atlanta"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "Hazmat endorsement required. Loads start in Fairburn, GA."
-check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js?v=10"
+check "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js?v=11"
 exactly_one "$base/jobs/cdl-a-dedicated-regional-atlanta/" "fbq('init', '2060442401281911')"
 exactly_one "$base/jobs/cdl-a-dedicated-regional-atlanta/" "driverleadform.js"
 check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'id="apply"' "Apply on this page"
@@ -166,10 +166,12 @@ check "$base/privacy/" "Landstar queries the Clearinghouse"
 check "$base/privacy/" "ad and campaign identifiers"
 check "$base/js/driverleadform.js" "__olAttribution.applyTo"
 check "$base/js/contactform.js" "__olAttribution.applyTo"
-# Issue #61: hidden web_lead on recruiting forms; Meta application-reports
-# privacy copy; footer / 404 "Privacy Policy and ad choices".
-check "$base/jobs.html" 'name="web_lead"'
-check "$base/jobs/cdl-a-dedicated-regional-atlanta/" 'name="web_lead"'
+# Issue #61 / OW-21: web_lead is Philo's Meta CAPI consentKey. Only set true
+# when sms_consent is checked; omit otherwise (absent is not consented).
+check "$base/js/driverleadform.js" "if (input.name === 'web_lead') return;"
+check "$base/js/driverleadform.js" "payload.web_lead = 'true'"
+check "$base/js/driverleadform.js" "namedItem('sms_consent')"
+# Meta application-reports privacy copy; footer / 404 "Privacy Policy and ad choices".
 check "$base/privacy/" 'id="application-reports-to-meta"'
 check "$base/privacy/" "Application reports to Meta"
 check "$base/privacy/" 'event name ("CRMLead")'
