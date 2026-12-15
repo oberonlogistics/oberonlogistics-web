@@ -124,13 +124,18 @@
   // and the same eventID already sent as intake event_id: no form values
   // go to Meta. A blocked pixel must not break the form. Meta dedupes the
   // browser Lead against Philo's CAPI Lead when both share this ID.
+  // GA4 generate_lead fires under the same conditions; form_id only, no PII.
   function trackLead(form, eventId) {
     if (form.getAttribute('data-ol-lead-tracked') === '1') return;
     form.setAttribute('data-ol-lead-tracked', '1');
-    if (typeof fbq !== 'function') return;
-    try {
-      fbq('track', 'Lead', {}, { eventID: eventId });
-    } catch (e) { /* ignore */ }
+    if (typeof fbq === 'function') {
+      try {
+        fbq('track', 'Lead', {}, { eventID: eventId });
+      } catch (e) { /* ignore */ }
+    }
+    if (typeof gtag === 'function') {
+      gtag('event', 'generate_lead', { form_id: form.id || 'form-driver-lead' });
+    }
   }
 
   function newEventId() {
