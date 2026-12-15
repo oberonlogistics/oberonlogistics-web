@@ -38,13 +38,10 @@
       var eventId = newEventId();
       var payload = readPayload(form);
       payload.event_id = eventId;
-      // Philo returns 201 for honeypot spam but never sends CAPI; skip the
-      // browser Lead so Meta does not get an unmatched pixel event.
-      var honeypot = typeof payload._hp === 'string' && payload._hp.trim() !== '';
       send(payload).then(function (message) {
         if (message.ok) {
           form.reset();
-          if (!honeypot) trackLead(form, eventId);
+          trackLead(form, eventId);
         }
         show(status, message.text);
       }).finally(function () {
