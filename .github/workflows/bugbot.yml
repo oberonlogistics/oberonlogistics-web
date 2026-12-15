@@ -73,14 +73,34 @@ jobs:
             fi
           done
 
+      # Without path_to_claude_code_executable the action pipes claude.ai/install.sh into bash,
+      # which runs whatever build the vendor's "latest" pointer names, checked only against a
+      # manifest from the same host. Pin one build by checksum instead. Keep the version equal to
+      # the one the pinned action expects (claudeCodeVersion in its src/entrypoints/run.ts), and
+      # take the checksum from that release's manifest.json, cross-checked against the npm
+      # package @anthropic-ai/claude-code-linux-x64 of the same version.
+      - name: Install pinned Claude Code
+        shell: bash
+        run: |
+          set -euo pipefail
+          claude_bin="${RUNNER_TEMP}/claude-code/claude"
+          mkdir -p "${RUNNER_TEMP}/claude-code"
+          curl -fsSL --retry 3 -o "$claude_bin" "https://downloads.claude.ai/claude-code-releases/2.1.288/linux-x64/claude"
+          echo "0298068b686e7fdbaf9402a7a587bb7f49c0b0e084de09f69145a0719207640c  ${claude_bin}" | sha256sum -c -
+          chmod +x "$claude_bin"
+          echo "CLAUDE_CODE_EXECUTABLE=${claude_bin}" >> "$GITHUB_ENV"
+
       # Claude reads and returns the review as structured output. It never holds the bot token.
       - id: review
         uses: anthropics/claude-code-action@c2f4d169232dd04172a8377e871179233cbe44bd # v1.0.240
         # Headless runs start Agent subagents in the background, so without this the structured
         # output can come back before the review passes report. This makes Claude wait for them.
+        # DISABLE_AUTOUPDATER keeps the pinned binary from replacing itself with "latest".
         env:
           CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
+          DISABLE_AUTOUPDATER: "1"
         with:
+          path_to_claude_code_executable: ${{ env.CLAUDE_CODE_EXECUTABLE }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # pull_request actor is the pusher. Cursor cloud agents push as cursor[bot];
